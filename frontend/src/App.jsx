@@ -203,7 +203,7 @@ function Login({ onLogin }) {
         <div className="ice-mark">❄</div>
         <div className="art-copy">
           <span className="eyebrow">RANTAI DINGIN YANG LEBIH CERDAS</span>
-          <h1>Distribusi segar,<br />sampai ke setiap toko.</h1>
+          <h1>Distribusi efisien,<br />sampai ke setiap toko.</h1>
           <p>Kelola stok, pengantaran, dan perawatan freezer dalam satu peta.</p>
           <div className="hero-badges">
             <span className="hero-badge cold-chain-badge"><b>−18°C</b><span>Cold Chain System</span></span>

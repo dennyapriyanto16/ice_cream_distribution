@@ -271,8 +271,8 @@ app.post('/api/partners', requireAuth, requireRole(ADMIN), asyncRoute(async (req
 
     const [freezers] = await connection.execute(
       `INSERT INTO freezers
-        (outlet_id, serial_number, installation_status, installed_at, next_maintenance_date)
-       VALUES (?, ?, 'INSTALLED', CURRENT_TIMESTAMP, DATE_ADD(CURDATE(), INTERVAL 14 DAY))`,
+        (outlet_id, maintenance_setting_id, serial_number, installation_status, installed_at, next_maintenance_date)
+       VALUES (?, 1, ?, 'INSTALLED', CURRENT_TIMESTAMP, DATE_ADD(CURDATE(), INTERVAL 14 DAY))`,
       [outletId, serialNumber],
     );
     await connection.execute(
@@ -717,7 +717,9 @@ app.post('/api/maintenance/schedule', requireAuth, requireRole(ADMIN), asyncRout
         COALESCE(f.next_maintenance_date, DATE_ADD(f.last_maintenance_date, INTERVAL 14 DAY), CURDATE()) AS dueDate,
         o.outlet_name AS outletName, ST_Latitude(o.location) AS latitude,
         ST_Longitude(o.location) AS longitude
-      FROM freezers f JOIN outlets o ON o.outlet_id = f.outlet_id
+      FROM freezers f
+      JOIN maintenance_settings ms ON ms.setting_id = f.maintenance_setting_id
+      JOIN outlets o ON o.outlet_id = f.outlet_id
       WHERE f.installation_status = 'INSTALLED'
         AND COALESCE(f.next_maintenance_date, DATE_ADD(f.last_maintenance_date, INTERVAL 14 DAY), CURDATE()) <= ?
       ORDER BY dueDate`,

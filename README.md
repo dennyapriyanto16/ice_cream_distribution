@@ -23,13 +23,14 @@ Isi konfigurasi database dan rahasia token di `backend\.env`. Jalankan migrasi S
 ```powershell
 mysql -u root -p ice_distribution < migrations\001_app_requirements.sql
 mysql -u root -p ice_distribution < migrations\002_partner_acquisition.sql
+mysql -u root -p ice_distribution < migrations\003_link_freezers_maintenance_settings.sql
 ```
 
 Jika `mysql` tidak tersedia pada `PATH` Laragon, jalankan dari terminal PowerShell di folder `backend`:
 
 ```powershell
 $mysql = "C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe"
-foreach ($migration in @("migrations\001_app_requirements.sql", "migrations\002_partner_acquisition.sql")) {
+foreach ($migration in @("migrations\001_app_requirements.sql", "migrations\002_partner_acquisition.sql", "migrations\003_link_freezers_maintenance_settings.sql")) {
   $command = '"' + $mysql + '" -u root -p ice_distribution < "' + $migration + '"'
   & $env:ComSpec /d /s /c $command
   if ($LASTEXITCODE -ne 0) { throw "Migrasi gagal: $migration" }
@@ -78,6 +79,8 @@ Buka URL yang ditampilkan Vite (umumnya `http://localhost:5173`). Perintah front
 - Menu Calon Mitra menampilkan semua toko berstatus `PROSPECT`, memungkinkan penjadwalan kunjungan `OFFER`, dan menyediakan pintasan pendaftaran mitra.
 - Menu Kelola Mitra dapat mengubah calon menjadi mitra atau mendaftarkan mitra baru, membuat akun pemilik dengan kata sandi bcrypt, menghasilkan nomor seri freezer otomatis mengikuti urutan `AICE-BK`, menginisialisasi stok `SAFE`, serta menjadwalkan maintenance pertama 14 hari kemudian. Admin dapat menampilkan atau menyembunyikan kata sandi sebelum menyimpan.
 - Migrasi `002_partner_acquisition.sql` menambahkan `OFFER` ke jenis tugas pada `delivery_routes`; jalankan setelah migrasi `001_app_requirements.sql`.
+- Migrasi `003_link_freezers_maintenance_settings.sql` menambahkan relasi foreign key dari freezer ke profil pengaturan maintenance; jalankan setelah migrasi `001` dan `002`.
+- `freezers.maintenance_setting_id` menghubungkan setiap freezer ke profil aturan pada `maintenance_settings`; freezer yang sudah ada dan freezer baru memakai profil awal `setting_id = 1`. Tanggal maintenance terakhir/berikutnya tetap disimpan per unit pada tabel `freezers`.
 - Maintenance memakai siklus 14 hari, hari kerja Senin–Jumat, dan kapasitas awal 4 kunjungan per hari yang dapat diubah admin.
 - Tile peta menggunakan OpenStreetMap. Pastikan mengikuti kebijakan penggunaan tile OpenStreetMap.
 
